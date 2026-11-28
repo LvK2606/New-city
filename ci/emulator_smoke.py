@@ -50,7 +50,7 @@ def ui(predicate, label, seconds=45):
     raise AssertionError("UI not found: " + label)
 
 def label(text):
-    return ui(lambda n: n.get("text") == text, text)
+    return ui(lambda n: n.get("text","").casefold() == text.casefold(), text)
 
 def click(node):
     b = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))

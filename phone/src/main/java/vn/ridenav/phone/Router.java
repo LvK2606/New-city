@@ -2,12 +2,25 @@ package vn.ridenav.phone;
 import vn.ridenav.core.Geometry;
 import vn.ridenav.core.Geometry.Pt;
 import org.json.*;
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import java.net.*;import java.io.*;import java.nio.charset.StandardCharsets;import java.util.*;
 final class Router {
  static final class Step { final int at; final String text; Step(int a,String t){at=a;text=t;} }
  static final class Route { final List<Pt> points=new ArrayList<>(); final List<Step> steps=new ArrayList<>(); double seconds; }
+ static boolean allowedEndpoint(String url){
+  try{URL u=new URL(url);return "https".equalsIgnoreCase(u.getProtocol()) ||
+    (BuildConfig.DEBUG && "http://10.0.2.2:8765/route".equals(url));}
+  catch(Exception e){return false;}
+ }
+ static void requireNetwork(Context context)throws IOException{
+  ConnectivityManager cm=context.getSystemService(ConnectivityManager.class);
+  NetworkCapabilities caps=cm==null?null:cm.getNetworkCapabilities(cm.getActiveNetwork());
+  if(caps==null||!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))throw new IOException("Không có kết nối mạng");
+ }
  static String request(String url,String body)throws Exception{
-  URL parsed=new URL(url);if(!"https".equalsIgnoreCase(parsed.getProtocol()))throw new IOException("HTTPS required");HttpURLConnection c=(HttpURLConnection)parsed.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","RideNav-Prototype/0.1 (https://github.com/LvK2606/New-city)");
+  URL parsed=new URL(url);if(!allowedEndpoint(url))throw new IOException("HTTPS required");HttpURLConnection c=(HttpURLConnection)parsed.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","RideNav-Prototype/0.1 (https://github.com/LvK2606/New-city)");
   try{if(body!=null){c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");try(OutputStream o=c.getOutputStream()){o.write(body.getBytes(StandardCharsets.UTF_8));}}if(c.getResponseCode()!=200)throw new IOException("HTTP "+c.getResponseCode());try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>8000000)throw new IOException("Response too large");}return out.toString("UTF-8");}}finally{c.disconnect();}
  }
  static Pt search(String query)throws Exception{
