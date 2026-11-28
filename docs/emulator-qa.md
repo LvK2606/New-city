@@ -27,3 +27,5 @@ On a trusted workstation with Android Studio, create a phone AVD with Google Pla
 python3 ci/navigation_e2e.py --phone-serial emulator-5554 --watch-serial emulator-5556 --phone-apk phone-debug.apk --watch-apk watch-debug.apk --out paired-evidence
 ```
 Use actual serials/paths. Pair acceptance requires actual connected node, watch instruction and arrival received via real Wearable Data Layer, and watch remote stop acknowledged in phone and watch UI. It deliberately fails if not connected. The same script runs independent navigation in hosted CI; the pair test requires this prepaired local environment and has not been executed yet.
+
+First emulator evidence showed uppercase Android button labels (TÌM ĐƯỜNG) and Wear OS charging UI in front of the activity. Smoke now uses Unicode casefold and simulates unplugged watch battery plus extended display timeout. Added active-route offline and off-route offline tests before separate HTTP 503 recovery. These changes remain unverified until the next run.

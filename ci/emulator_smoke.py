@@ -47,6 +47,7 @@ def ui(predicate, label, seconds=45):
             pass
         time.sleep(1)
     (out / "last-window.xml").write_text(last, encoding="utf-8")
+    print("UI on failure:", last[:12000], flush=True)
     raise AssertionError("UI not found: " + label)
 
 def label(text):
@@ -116,6 +117,10 @@ try:
     require(adb("shell", "getprop", "sys.boot_completed") == "1", "Emulator has not booted")
     record("boot", adb("shell", "getprop", "ro.build.version.sdk"))
     (out / "device.txt").write_text(adb("shell", "getprop")+"\n"+adb("shell","wm","size")+"\n"+adb("shell","wm","density"), encoding="utf-8")
+    if module == "watch":
+        adb("shell", "dumpsys", "battery", "unplug")
+        adb("shell", "dumpsys", "battery", "set", "level", "85")
+    adb("shell", "settings", "put", "system", "screen_off_timeout", "600000")
     adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
     adb("shell", "wm", "dismiss-keyguard", check=False)
     adb("logcat", "-c")

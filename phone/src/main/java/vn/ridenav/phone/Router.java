@@ -16,7 +16,8 @@ final class Router {
  }
  static void requireNetwork(Context context)throws IOException{
   ConnectivityManager cm=context.getSystemService(ConnectivityManager.class);
-  NetworkCapabilities caps=cm==null?null:cm.getNetworkCapabilities(cm.getActiveNetwork());
+  android.net.Network network=cm==null?null:cm.getActiveNetwork();
+  NetworkCapabilities caps=network==null?null:cm.getNetworkCapabilities(network);
   if(caps==null||!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))throw new IOException("Không có kết nối mạng");
  }
  static String request(String url,String body)throws Exception{

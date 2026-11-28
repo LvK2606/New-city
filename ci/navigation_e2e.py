@@ -95,6 +95,7 @@ class Device:
         _,raw=self.ui(); (out/(name+".xml")).write_text(raw,encoding="utf8")
     def install(self,apk):
         require("Success" in self.adb("install","-r","-g",apk,timeout=120),"install failed")
+        self.adb("shell","settings","put","system","screen_off_timeout","600000")
         self.adb("shell","input","keyevent","KEYCODE_WAKEUP")
         self.adb("shell","wm","dismiss-keyguard",check=False)
         self.adb("logcat","-c")
@@ -154,6 +155,8 @@ def run(args):
             require(phone.serial!=watch.serial,"phone and watch must be different devices")
             watch.install(args.watch_apk)
             require("android.hardware.type.watch" in watch.adb("shell","pm","list","features"),"not a watch")
+            watch.adb("shell","dumpsys","battery","unplug")
+            watch.adb("shell","dumpsys","battery","set","level","85")
             watch.start(WATCH)
             phone.contains("thiết bị kết nối",60)
             ok("Wear OS connected node reported by phone", "requires actual pairing")
@@ -190,6 +193,24 @@ def run(args):
             phone.contains("QA_FINISH",45)
             phone.capture(out,"04-progress")
             ok("on-route maneuver advance")
+            # Keep cached route guidance when Android has no active network.
+            network(False)
+            phone.contains("QA_FINISH",45)
+            gps.point=(10.7780,106.7009)
+            time.sleep(4)
+            phone.contains("QA_FINISH",30)
+            require(len(server.history)==1,"unexpected routing request while offline on route")
+            phone.capture(out,"04b-offline-active")
+            ok("active route retained during Android network loss")
+            # Move off route while completely offline and require failed reroute without HTTP.
+            gps.point=OFF
+            phone.contains("Không thể tính lại đường",75)
+            require(len(server.history)==1,"offline reroute reached server")
+            phone.capture(out,"04c-offline-reroute")
+            ok("offline reroute blocked without losing active navigation")
+            # Restore Android networking, then test a separate server outage.
+            server.fail=True
+            network(True)
             # Test reroute outage with real HTTP 503 (separate from Android offline test).
             server.fail=True; gps.point=OFF
             phone.contains("Không thể tính lại đường",75)
@@ -221,6 +242,7 @@ def run(args):
                 # Start a fresh route and issue remote stop.
                 gps.point=START
                 time.sleep(4)
+                phone.start(PHONE,"-a","android.intent.action.SEND","-t","text/plain","--es","android.intent.extra.TEXT",f"{END[0]},{END[1]}")
                 phone.click(phone.label("Tìm đường"))
                 phone.wait(lambda n:n.get("text","").casefold()=="bắt đầu" and n.get("enabled")=="true","new route")
                 phone.click(phone.label("Bắt đầu"))
