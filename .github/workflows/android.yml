@@ -66,3 +66,60 @@ jobs:
           path: |
             phone/build/test-results/
             phone/build/reports/
+
+  emulator-smoke:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phone-api33
+            api: 33
+            target: google_apis
+            profile: pixel_6
+            module: phone
+          - name: phone-api35
+            api: 35
+            target: google_apis
+            profile: pixel_6
+            module: phone
+          - name: wear-api34-round
+            api: 34
+            target: android-wear
+            profile: wearos_large_round
+            module: watch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: RideNav-debug-apks
+          path: apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Prepare evidence directory
+        run: mkdir -p evidence
+      - name: Boot emulator and exercise app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: python3 ci/emulator_smoke.py ${{ matrix.module }} apks/${{ matrix.module }}/build/outputs/apk/debug/${{ matrix.module }}-debug.apk evidence
+      - name: Upload evidence (even on failure)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-${{ matrix.name }}
+          path: evidence/
+          if-no-files-found: warn
