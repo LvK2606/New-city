@@ -19,7 +19,7 @@ mkdir -p dist/vendor
 cp -a "$(dirname "$(dirname "$bundle")")/." dist/
 cp web/index.html web/main.js web/style.css dist/
 npm install --no-save --ignore-scripts three@0.170.0
-cp node_modules/three/build/three.module.js dist/vendor/
+cp node_modules/three/build/*.js dist/vendor/
 cp node_modules/three/examples/jsm/controls/OrbitControls.js dist/vendor/
 cp node_modules/three/LICENSE dist/vendor/THREE-LICENSE.txt
 test -f dist/_framework/dotnet.js
