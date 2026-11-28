@@ -12,3 +12,6 @@ Every gate starts NOT VERIFIED; source code alone is not evidence of a passing g
 - Motorcycle costing motor_scooter, HTTPS-only routing, bounded segment projection, route distance/speed telemetry, GPS quality handling, remote watch stop.
 - Unit fixtures for sparse segments, repeated vertices, off-route projection and forward-jump limits.
 - Still need device tests, real watch basemap, offline maps, route alternatives, waypoints, traffic and cross-vendor adapters. Debug signing is not persistent across CI runs unless configured separately; install matching APKs from one run.
+
+## v0.2.1 compilation fix
+Wear DataMap does not expose double-array methods. Both modules use PathCodec (bounded big-endian IEEE-754 pairs via putByteArray/getByteArray). Ten codec tests cover exact round trip, byte order and malformed payloads. Device transmission remains unverified until paired tests.

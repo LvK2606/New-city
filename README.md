@@ -1,4 +1,4 @@
-# RideNav (0.2.0 prototype)
+# RideNav (0.2.1 prototype)
 Independent Android + Wear OS navigation project, inspired by publicly documented functionality of G Navigation. Not affiliated with it. No original APK, assets or proprietary code are used.
 
 ## Build
@@ -22,3 +22,5 @@ No claim of feature parity, compilation success or actual watch compatibility un
 - https://g-navigation-phone-privacy.gg-huawei.workers.dev/en/
 - https://operations.osmfoundation.org/policies/tiles/
 - https://operations.osmfoundation.org/policies/nominatim/
+
+Wire protocol v3 uses validated byte arrays for route coordinates; install both APKs from the same build. Older wire versions retain textual guidance only on the new watch.
