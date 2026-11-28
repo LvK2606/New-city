@@ -6,3 +6,9 @@
 5. Production provider agreement/quotas, privacy disclosure, data retention, secure signing, release policy.
 6. Expand parity: real map on watch, multi-stop, localization, accessible UI, background watch guidance, optional call metadata with consent, Google Maps relay compatibility, then additional watch ecosystems.
 Every gate starts NOT VERIFIED; source code alone is not evidence of a passing gate.
+
+## v0.2 changes (not yet verified)
+- Explicit SDK installation in CI, paired APK certificate verification.
+- Motorcycle costing motor_scooter, HTTPS-only routing, bounded segment projection, route distance/speed telemetry, GPS quality handling, remote watch stop.
+- Unit fixtures for sparse segments, repeated vertices, off-route projection and forward-jump limits.
+- Still need device tests, real watch basemap, offline maps, route alternatives, waypoints, traffic and cross-vendor adapters. Debug signing is not persistent across CI runs unless configured separately; install matching APKs from one run.

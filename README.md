@@ -1,4 +1,4 @@
-# RideNav (0.1.0 prototype)
+# RideNav (0.2.0 prototype)
 Independent Android + Wear OS navigation project, inspired by publicly documented functionality of G Navigation. Not affiliated with it. No original APK, assets or proprietary code are used.
 
 ## Build
@@ -6,14 +6,14 @@ JDK 17, Android SDK 35, Gradle 8.9. Run `gradle :phone:testDebugUnitTest :phone:
 
 ## Prototype capabilities
 - Map via osmdroid and OSM tiles with attribution, explicit destination search via Nominatim or coordinates; Valhalla routing for motorcycle, car, cycling, pedestrian.
-- GPS foreground service, rough remaining time, instruction text, TTS when Vietnamese voice installed, experimental off-route recalculation.
-- Wear OS companion synchronizes next instruction, distance, ETA and a route sketch (not a street map), vibration when instruction changes, and stale-data warning.
+- GPS foreground service, segment-projected route progress, rough remaining time, speed, instruction text, TTS when Vietnamese voice installed, experimental off-route recalculation.
+- Wear OS companion synchronizes next instruction, distance, ETA and a route sketch (not a street map), vibration when instruction changes, stale-data warning, and remote stop.
 - Optional, explicitly enabled Google Maps navigation notification relay; may not work if notification format/category changes. Does not read or transmit unrelated notifications.
 - CI and geometry unit tests; no physical device or live endpoint tests yet.
 
 ## Limitations / safety
 Public Nominatim, OSM tiles and Valhalla demo endpoints are for low-volume evaluation subject to their respective usage policies. No SLA; use a compliant hosted or self-hosted service before public deployment. Search currently returns one Vietnam result; only search on explicit user action; coordinate input avoids geocoder. Location and destination are sent to chosen routing/search services. No persistent user account or tracking backend. Navigation is experimental and must not be relied upon for riding safety. Obey traffic signs; do not interact while moving.
-Not implemented: real watch basemap, background watch notification service, production-grade map matching and ETA, route alternatives, waypoints, offline routing, Huawei/Xiaomi/Amazfit/iOS, call integration, custom themes, localization beyond current labels, traffic/camera alerts, ESP32.
+Not implemented: real watch basemap, background watch notification service, road-network map matching and traffic ETA, route alternatives, waypoints, offline routing, Huawei/Xiaomi/Amazfit/iOS, call integration, custom themes, localization beyond current labels, traffic/camera alerts, ESP32.
 No claim of feature parity, compilation success or actual watch compatibility until verification.
 
 ## Sources

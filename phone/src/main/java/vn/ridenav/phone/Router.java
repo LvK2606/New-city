@@ -7,7 +7,7 @@ final class Router {
  static final class Step { final int at; final String text; Step(int a,String t){at=a;text=t;} }
  static final class Route { final List<Pt> points=new ArrayList<>(); final List<Step> steps=new ArrayList<>(); double seconds; }
  static String request(String url,String body)throws Exception{
-  HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","RideNav-Prototype/0.1 (https://github.com/LvK2606/New-city)");
+  URL parsed=new URL(url);if(!"https".equalsIgnoreCase(parsed.getProtocol()))throw new IOException("HTTPS required");HttpURLConnection c=(HttpURLConnection)parsed.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","RideNav-Prototype/0.1 (https://github.com/LvK2606/New-city)");
   try{if(body!=null){c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");try(OutputStream o=c.getOutputStream()){o.write(body.getBytes(StandardCharsets.UTF_8));}}if(c.getResponseCode()!=200)throw new IOException("HTTP "+c.getResponseCode());try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>8000000)throw new IOException("Response too large");}return out.toString("UTF-8");}}finally{c.disconnect();}
  }
  static Pt search(String query)throws Exception{
@@ -19,6 +19,6 @@ final class Router {
   JSONObject req=new JSONObject().put("locations",locations).put("costing",costing).put("units","kilometers").put("language","vi-VN");
   JSONObject trip=new JSONObject(request(endpoint,req.toString())).getJSONObject("trip");Route r=new Route();r.seconds=trip.getJSONObject("summary").getDouble("time");JSONArray legs=trip.getJSONArray("legs");
   for(int j=0;j<legs.length();j++){JSONObject leg=legs.getJSONObject(j);int offset=r.points.size();r.points.addAll(Geometry.decode(leg.getString("shape")));JSONArray ms=leg.getJSONArray("maneuvers");for(int k=0;k<ms.length();k++){JSONObject m=ms.getJSONObject(k);r.steps.add(new Step(offset+m.getInt("begin_shape_index"),m.optString("instruction","Tiếp tục")));}}
-  if(r.points.size()<2||r.steps.isEmpty())throw new IOException("Tuyến đường không hợp lệ");return r;
+  for(Step step:r.steps)if(step.at<0||step.at>=r.points.size())throw new IOException("Chỉ dẫn không hợp lệ");if(r.points.size()<2||r.steps.isEmpty())throw new IOException("Tuyến đường không hợp lệ");return r;
  }
 }
