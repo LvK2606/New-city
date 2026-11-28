@@ -1,3 +1,3 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
- <application android:networkSecurityConfig="@xml/qa_network_security"/>
+ <application android:networkSecurityConfig="@xml/qa_network_security"><activity android:name="vn.ridenav.qa.PairProbeActivity" android:exported="true"/></application>
 </manifest>
