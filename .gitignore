@@ -1,7 +1,6 @@
-upstream/
-web/obj/
-web/bin/
-node_modules/
-dist/
-artifacts/
-web/Core.generated.props
+.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
+.idea/
