@@ -115,11 +115,7 @@ jobs:
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: |
-            python3 ci/emulator_smoke.py ${{ matrix.module }} apks/${{ matrix.module }}/build/outputs/apk/debug/${{ matrix.module }}-debug.apk evidence
-            if [ "${{ matrix.module }}" = phone ]; then
-              python3 ci/navigation_e2e.py --phone-apk apks/phone/build/outputs/apk/debug/phone-debug.apk --out evidence/navigation
-            fi
+          script: bash ci/run-emulator-tests.sh ${{ matrix.module }}
       - name: Upload evidence (even on failure)
         if: always()
         uses: actions/upload-artifact@v4
