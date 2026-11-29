@@ -41,6 +41,27 @@ jobs:
           echo "$SDK/emulator" >> "$GITHUB_PATH"
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           "$MANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-33;google_apis_playstore;x86_64" "system-images;android-34;android-wear;x86_64"
+      - name: Install and verify emulator host libraries
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p pair-evidence
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpulse0 libgl1 libegl1 libx11-6 libxcomposite1 libxcursor1 libxi6 libxrender1 libxtst6 libnss3 libdbus-1-3 libxkbcommon0
+          {
+            dpkg-query -W libpulse0
+            for executable in "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"; do
+              test -x "$executable"
+              echo "=== $executable ==="
+              ldd "$executable"
+            done
+          } 2>&1 | tee pair-evidence/host-libraries.txt
+          if grep -F 'not found' pair-evidence/host-libraries.txt; then
+            echo "::error::Unresolved emulator shared libraries"
+            exit 1
+          fi
+          emulator -version 2>&1 | tee pair-evidence/emulator-version.txt
+          emulator -accel-check 2>&1 | tee pair-evidence/emulator-accel.txt
       - name: Build debug APKs
         run: gradle --no-daemon :phone:testDebugUnitTest :phone:assembleDebug :watch:assembleDebug
       - name: Start two emulators and test real pairing
