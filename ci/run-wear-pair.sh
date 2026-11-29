@@ -83,5 +83,5 @@ watch_pid=$!
 wait_boot emulator-5556 "$watch_pid" "$out/watch-boot.log"
 adb devices -l | tee "$out/adb-pair.txt"
 stage=pair-probe
-python3 ci/wear_pair.py --phone-apk phone/build/outputs/apk/debug/phone-debug.apk --watch-apk watch/build/outputs/apk/debug/watch-debug.apk --out "$out"
+python3 ci/wear_pair.py --phone-apk phone/build/outputs/apk/debug/phone-debug.apk --watch-apk watch/build/outputs/apk/debug/watch-debug.apk --out "$out" --navigation-e2e
 stage=complete

@@ -7,3 +7,6 @@ Acceptance requires the watch to receive a fresh random nonce in a genuine phone
 
 ## CI AVD discovery fix
 Run 46191800150 failed before pairing: both emulator logs reported Unknown AVD name and missing .ini files. The new launcher explicitly sets ANDROID_USER_HOME and ANDROID_AVD_HOME, passes absolute AVD paths, checks config/index files and emulator -list-avds, starts phone then watch, fails immediately on process exit, and records last stage, environment and boot logs. Genuine Data Layer acceptance criteria are unchanged. Must verify by a new run.
+
+## Host dependency fix and full paired navigation gate
+Run 46212480163 artifact 15290242522 confirmed QEMU exited 127 in prepare because libpulse.so.0 was absent. The workflow now installs libpulse0 and related host libraries, checks ldd and emulator version/acceleration. This is a proposed fix until a new run passes those steps. The CI launcher requests paired navigation E2E only after the nonce round trip and matching mutual NodeClient peers; the bridge remains alive until navigation completes. The nonce evidence is saved before app logcat is cleared. Paired navigation checks guidance, arrival, remote stop and the existing GPS/network regression tests. Failure at any stage fails the job. No physical-device acceptance implied.

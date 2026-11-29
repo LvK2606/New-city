@@ -7,6 +7,10 @@ on:
       - '.github/workflows/wear-pair.yml'
       - 'ci/wear_pair.py'
       - 'ci/run-wear-pair.sh'
+      - 'ci/navigation_e2e.py'
+      - 'phone/**'
+      - 'watch/**'
+      - 'shared/src/main/**'
       - 'shared/src/debug/**'
 permissions:
   contents: read
