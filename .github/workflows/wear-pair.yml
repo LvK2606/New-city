@@ -52,12 +52,17 @@ jobs:
           mkdir -p pair-evidence
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libpulse0 libgl1 libegl1 libx11-6 libxcomposite1 libxcursor1 libxi6 libxrender1 libxtst6 libnss3 libdbus-1-3 libxkbcommon0
+          # The SDK launcher supplies its private library search paths to QEMU.
+          # Reproduce those paths for direct ldd only; don't globally change the runner.
+          EMU="$ANDROID_HOME/emulator"
+          SDK_LIBS="$EMU/lib64:$EMU/lib64/qt/lib:$EMU/lib64/gles_swiftshader:$EMU/lib64/gles_angle"
           {
             dpkg-query -W libpulse0
-            for executable in "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"; do
+            echo "SDK library search path: $SDK_LIBS"
+            for executable in "$EMU/emulator" "$EMU/qemu/linux-x86_64/qemu-system-x86_64"; do
               test -x "$executable"
               echo "=== $executable ==="
-              ldd "$executable"
+              LD_LIBRARY_PATH="$SDK_LIBS${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ldd "$executable"
             done
           } 2>&1 | tee pair-evidence/host-libraries.txt
           if grep -F 'not found' pair-evidence/host-libraries.txt; then
